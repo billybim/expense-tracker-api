@@ -1,4 +1,5 @@
 import { validasiPengeluaran } from "../utils/validasi.js";
+import pool from "../db.js";
 
 const dataPengeluaran = [];
 
@@ -20,16 +21,26 @@ export function tambahPengeluaran(req,res) {
     res.status(201).json({pesan: "Data diterima", data:newCost});
 }
 
-export function ambilTotal(req,res) {
-    const totalPengeluaran = dataPengeluaran.reduce((total,item)=>{
-        return total + item.nominal;
-    },0);
+export async function ambilTotal(req,res) {
+    try {
+        const hasil = await pool.query("SELECT COALESCE(SUM(nominal),0) AS total FROM pengeluaran");
+        res.json({total: Number(hasil.rows[0].total)});
 
-    res.json({total: totalPengeluaran});
+    } catch(error) {
+        console.error(error);
+        res.status(500).json({pesan: "Terjadi kesalahan di server!"});
+    }
 }
 
-export function ambilSemuaPengeluaran (req,res) {
-    res.json({data: dataPengeluaran});
+export async function ambilSemuaPengeluaran (req,res) {
+    try {
+        const hasil = await pool.query("SELECT * FROM pengeluaran ORDER BY id");
+        res.json({data: hasil.rows});
+
+    } catch(error) {
+        console.error(error);
+        res.status(500).json({pesan: "Terjadi kesalahan di server!"});
+    }
 }
 
 export function ambilSatuPengeluaran (req,res) {
