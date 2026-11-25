@@ -3,22 +3,22 @@ import pool from "../db.js";
 
 const dataPengeluaran = [];
 
-export function tambahPengeluaran(req,res) {
-    const {ket, nominal} = req.body;
-    const cekError = validasiPengeluaran(ket, nominal);
+export async function tambahPengeluaran(req,res) {
+   try {
+        const {ket, nominal} = req.body;
+        const cek = validasiPengeluaran(ket,nominal);
+        if(cek) {
+            return res.status(400).json({pesan: cek});
 
-    if(cekError) {
-        return res.status(400).json({pesan: cekError})
-    }
+        } 
 
-    const newCost = {
-        id: Date.now(),
-        nominal: nominal,
-        ket: ket.trim()
-    };
+        const tambah = await pool.query("INSERT INTO pengeluaran (ket, nominal) VALUES ($1, $2) RETURNING*", [ket.trim(), nominal]);
+        return res.status(201).json({data: tambah.rows[0]});
 
-    dataPengeluaran.push(newCost);
-    res.status(201).json({pesan: "Data diterima", data:newCost});
+   } catch(error) {
+        console.error(error);
+        res.status(500).json({pesan: "Terjadi kesalahan di server!"});
+   }
 }
 
 export async function ambilTotal(req,res) {
@@ -43,14 +43,25 @@ export async function ambilSemuaPengeluaran (req,res) {
     }
 }
 
-export function ambilSatuPengeluaran (req,res) {
-    const id = Number(req.params.id);
-    const item = dataPengeluaran.find((item)=>item.id===id);
+export async function ambilSatuPengeluaran (req,res) {
+    try {
+        const idPar = Number(req.params.id);
+        if (!Number.isInteger(idPar) || idPar<=0) {
+            return res.status(400).json({pesan: "ID harus berupa angka bulat positif!"});
+        }
 
-    if (!item) {
-        return res.status(404).json({pesan: "Data tidak ditemukan!"});
+        const ambil = await pool.query("SELECT * FROM pengeluaran WHERE id = $1", [idPar]);
+
+        if (ambil.rows.length===0) {
+            return res.status(404).json({pesan: "Data tidak ditemukan!"});
+        } 
+
+        res.json({data: ambil.rows[0]});
+
+    } catch(error) {
+        console.error(error);
+        res.status(500).json({pesan: "Terjadi kesalahan di server!"});
     }
-    res.json({data: item});
 }
 
 export function hapusPengeluaran (req,res) {
@@ -87,3 +98,4 @@ export function ubahPengeluaran (req,res) {
 
     res.json({pesan: "Data berhasil diubah!", data:dataPengeluaran[posisi]});
 }
+
