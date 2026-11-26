@@ -1,7 +1,6 @@
-import { validasiPengeluaran } from "../utils/validasi.js";
+import { validasiPengeluaran,validasiId } from "../utils/validasi.js";
 import pool from "../db.js";
 
-const dataPengeluaran = [];
 
 export async function tambahPengeluaran(req,res) {
    try {
@@ -46,8 +45,9 @@ export async function ambilSemuaPengeluaran (req,res) {
 export async function ambilSatuPengeluaran (req,res) {
     try {
         const idPar = Number(req.params.id);
-        if (!Number.isInteger(idPar) || idPar<=0) {
-            return res.status(400).json({pesan: "ID harus berupa angka bulat positif!"});
+        const cekID = validasiId(idPar);
+        if(cekID) {
+            return res.status(400).json({pesan: cekID});
         }
 
         const ambil = await pool.query("SELECT * FROM pengeluaran WHERE id = $1", [idPar]);
@@ -64,38 +64,51 @@ export async function ambilSatuPengeluaran (req,res) {
     }
 }
 
-export function hapusPengeluaran (req,res) {
-    const idPar = Number(req.params.id);
+export async function hapusPengeluaran (req,res) {
+    try {
+        const idPar = Number(req.params.id);
+        const cekID = validasiId(idPar);
+        if(cekID) {
+            return res.status(400).json({pesan: cekID});
+        }
 
-    const idHapus = dataPengeluaran.findIndex((x)=>x.id===idPar);
+        const hapus = await pool.query("DELETE FROM pengeluaran WHERE id = $1 RETURNING *", [idPar]);
 
-    if (idHapus===-1) {
-        return res.status(404).json({pesan: "Data tidak ditemukan!"});
+        if(hapus.rows.length===0) {
+            return res.status(404).json({pesan: "Data tidak ditemukan!"});
+        }
+        res.status(200).json({pesan: "Data berhasil dihapus!", data: hapus.rows[0]});
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({pesan: "Terjadi kesalahan di server!"});
     }
-
-    dataPengeluaran.splice(idHapus,1);
-    res.json({pesan:"Data berhasil dihapus!", data: dataPengeluaran});
 }
 
-export function ubahPengeluaran (req,res) {
-    const idPar = Number(req.params.id);
-    const {ket, nominal} = req.body;
+export async function ubahPengeluaran (req,res) {
+    try {
+        const idPar = Number(req.params.id);
+        const cekID = validasiId(idPar);
+        if(cekID) {
+            return res.status(400).json({pesan: cekID});
+        }
+        
+        const {ket, nominal} = req.body;
+        const cek = validasiPengeluaran(ket,nominal);
+        if(cek) {
+            return res.status(400).json({pesan: cek});
+        } 
+    
+        const ubah = await pool.query("UPDATE pengeluaran SET ket=$1, nominal=$2 WHERE id=$3 RETURNING *", [ket.trim(),nominal,idPar]);
 
-    const posisi = dataPengeluaran.findIndex((x)=> x.id===idPar);
+        if(ubah.rows.length===0) {
+            return res.status(404).json({pesan: "Data tidak ditemukan!"});
+        }
+        res.status(200).json({pesan: "Data berhasil diubah", data: ubah.rows[0]});
 
-    if (posisi === -1) {
-        return res.status(404).json({pesan: "Data tidak ditemukan"});
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({pesan: "Terjadi kesalahan di server!"});
     }
-
-    const cekError = validasiPengeluaran(ket, nominal);
-
-    if(cekError) {
-        return res.status(400).json({pesan: cekError})
-    }
-
-    dataPengeluaran[posisi].ket = ket.trim();
-    dataPengeluaran[posisi].nominal = nominal;
-
-    res.json({pesan: "Data berhasil diubah!", data:dataPengeluaran[posisi]});
 }
 
