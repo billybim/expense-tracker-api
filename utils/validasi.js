@@ -24,3 +24,25 @@ export function validasiId(id) {
     }
     return null;
 }
+
+export function validasiRegis(email, pass) {
+    if (typeof email!=="string" || email.trim()==="") {
+        return "Email wajib diisi!";
+    }
+    if (!email.includes("@")) {
+        return "Format email tidak sesuai!";
+    }
+    if (email.trim().length>255) {
+        return "Email melebihi batas!";
+    }
+    if (typeof pass!=="string" || pass.trim()==="") {
+        return "Password wajib diisi!";
+    }
+    if (pass.length<8) {
+        return "Password minimal mempunyai 8 karakter!";
+    }
+    if (pass.length > 72) {
+        return "Password maksimal 72 karakter"
+    }
+    return null;
+}

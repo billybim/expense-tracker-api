@@ -1,5 +1,7 @@
 import express from "express";
 import pengeluaranRouter from "./routes/pengeluaran.js";
+import authRouter from "./routes/auth.js";
+
 const app = express();
 const port = 5000;
 
@@ -15,6 +17,7 @@ app.get("/halo/:nama", (req,res)=> {
 });
 
 app.use("/pengeluaran", pengeluaranRouter);
+app.use("/auth", authRouter);
 
 app.listen(port, ()=> {
     console.log(`Server berjalan di port ${port}`);
