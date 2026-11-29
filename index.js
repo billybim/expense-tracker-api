@@ -1,6 +1,7 @@
 import express from "express";
 import pengeluaranRouter from "./routes/pengeluaran.js";
 import authRouter from "./routes/auth.js";
+import "dotenv/config";
 
 const app = express();
 const port = 5000;
@@ -23,4 +24,3 @@ app.listen(port, ()=> {
     console.log(`Server berjalan di port ${port}`);
 });
 
-//keterangan error : Cannot read properties

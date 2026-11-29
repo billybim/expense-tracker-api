@@ -46,3 +46,13 @@ export function validasiRegis(email, pass) {
     }
     return null;
 }
+
+export function validasiLogin(email,pass) {
+    if (typeof email!=="string" || email.trim()==="") {
+        return "Email wajib diisi!";
+    }
+     if (typeof pass!=="string" || pass.trim()==="") {
+        return "Password wajib diisi!";
+     }
+     return null;
+}
