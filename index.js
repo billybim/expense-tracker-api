@@ -1,7 +1,8 @@
+import "dotenv/config";
 import express from "express";
 import pengeluaranRouter from "./routes/pengeluaran.js";
 import authRouter from "./routes/auth.js";
-import "dotenv/config";
+
 
 const app = express();
 const port = 5000;

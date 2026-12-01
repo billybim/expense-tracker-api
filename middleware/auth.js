@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import { validasiHeader } from "../utils/validasi.js";
-import "dotenv/config";
+
 
 export function wajibLogin(req,res,next) {
     const header = req.headers.authorization;

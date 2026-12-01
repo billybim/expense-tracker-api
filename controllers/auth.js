@@ -2,7 +2,6 @@ import pool from "../db.js";
 import { validasiLogin, validasiRegis } from "../utils/validasi.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import "dotenv/config";
 
 
 export async function registrasi(req,res) {

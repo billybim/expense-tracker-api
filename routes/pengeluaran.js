@@ -4,6 +4,7 @@ import { wajibLogin } from "../middleware/auth.js";
 
 const router = express.Router();
 
+router.use(wajibLogin);
 
 router.post("/", tambahPengeluaran);
 router.get("/total", ambilTotal);
@@ -12,7 +13,7 @@ router.get("/:id", ambilSatuPengeluaran);
 router.delete("/:id", hapusPengeluaran);
 router.put("/:id", ubahPengeluaran);
 
-router.use(wajibLogin);
+
 
 
 export default router;

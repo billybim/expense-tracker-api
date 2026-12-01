@@ -61,4 +61,5 @@ export function validasiHeader(header) {
     if (typeof header!=="string" || header.trim()==="" || !header.startsWith("Bearer ")) {
         return "Token tidak ada!";
     }
+    return null;
 }
