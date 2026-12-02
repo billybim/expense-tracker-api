@@ -11,7 +11,7 @@ export async function tambahPengeluaran(req,res) {
 
         } 
 
-        const tambah = await pool.query("INSERT INTO pengeluaran (ket, nominal, user_id) VALUES ($1, $2, $3) RETURNING*", [ket.trim(), nominal, req.user.id]);
+        const tambah = await pool.query("INSERT INTO pengeluaran (ket, nominal, user_id) VALUES ($1, $2, $3) RETURNING *", [ket.trim(), nominal, req.user.id]);
         return res.status(201).json({data: tambah.rows[0]});
 
    } catch(error) {
