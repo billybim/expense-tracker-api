@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import pengeluaranRouter from "./routes/pengeluaran.js";
 import authRouter from "./routes/auth.js";
+import kategoriRouter from "./routes/kategori.js";
 
 
 const app = express();
@@ -20,6 +21,7 @@ app.get("/halo/:nama", (req,res)=> {
 
 app.use("/pengeluaran", pengeluaranRouter);
 app.use("/auth", authRouter);
+app.use("/kategori", kategoriRouter);
 
 app.listen(port, ()=> {
     console.log(`Server berjalan di port ${port}`);

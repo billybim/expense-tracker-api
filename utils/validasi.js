@@ -63,3 +63,13 @@ export function validasiHeader(header) {
     }
     return null;
 }
+
+export function validasiKategori(nama) {
+    if (typeof nama!=="string" || nama.trim()==="") {
+        return "Kategori wajib diisi!";
+    } 
+    if (nama.trim().length>100) {
+        return "Kategori maksimal 100 karakter!";
+    }
+    return null;
+}
