@@ -1,4 +1,5 @@
 import { validasiPengeluaran,validasiId } from "../utils/validasi.js";
+import { cekKategori } from "./kategori.js";
 import pool from "../db.js";
 
 
@@ -16,9 +17,9 @@ export async function tambahPengeluaran(req,res) {
             if (cekId) {
                 return res.status(400).json({pesan: cekId})
             }
-            const kepemilikan = await pool.query("SELECT id FROM kategori WHERE id = $1 AND user_id = $2", [kategori_id, req.user.id]);
-            if (kepemilikan.rows.length === 0) {
-                return res.status(404).json({pesan: "Data tidak ditemukan!"})
+            const cekKat = await cekKategori(kategori_id, req.user.id);
+            if (cekKat) {
+                return res.status(404).json({pesan: cekKat});
             }
             kategoriId = kategori_id;
         }
@@ -45,7 +46,7 @@ export async function ambilTotal(req,res) {
 
 export async function ambilSemuaPengeluaran (req,res) {
     try {
-        const hasil = await pool.query("SELECT p.id, p.ket, p.nominal, k.nama AS kategori FROM pengeluaran p LEFT JOIN kategori k ON p.kategori_id = k.id WHERE p.user_id = $1 ORDER BY p.id;", [req.user.id]);
+        const hasil = await pool.query("SELECT p.id, p.ket, p.nominal, p.dibuat_pada, p.kategori_id, k.nama AS kategori FROM pengeluaran p LEFT JOIN kategori k ON p.kategori_id = k.id WHERE p.user_id = $1 ORDER BY p.id;", [req.user.id]);
         res.json({data: hasil.rows});
 
     } catch(error) {
@@ -62,7 +63,7 @@ export async function ambilSatuPengeluaran (req,res) {
             return res.status(400).json({pesan: cekID});
         }
 
-        const ambil = await pool.query("SELECT * FROM pengeluaran WHERE id = $1 AND user_id = $2", [idPar, req.user.id]);
+        const ambil = await pool.query("SELECT p.id, p.ket, p.nominal, p.dibuat_pada, p.kategori_id, k.nama AS kategori FROM pengeluaran p LEFT JOIN kategori k ON p.kategori_id = k.id WHERE p.id = $1 AND p.user_id = $2", [idPar, req.user.id]);
 
         if (ambil.rows.length===0) {
             return res.status(404).json({pesan: "Data tidak ditemukan!"});
@@ -116,9 +117,9 @@ export async function ubahPengeluaran (req,res) {
             if (cekId) {
                 return res.status(400).json({pesan: cekId})
             }
-            const kepemilikan = await pool.query("SELECT id FROM kategori WHERE id = $1 AND user_id = $2", [kategori_id, req.user.id]);
-            if (kepemilikan.rows.length === 0) {
-                return res.status(404).json({pesan: "Data tidak ditemukan!"})
+            const cekKat = await cekKategori(kategori_id, req.user.id);
+            if (cekKat) {
+                return res.status(404).json({pesan: cekKat});
             }
             kategoriId = kategori_id;
         }

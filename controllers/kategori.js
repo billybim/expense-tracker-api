@@ -54,3 +54,13 @@ export async function hapusKategori(req,res) {
         res.status(500).json({pesan: "Terjadi kesalahan di server!"});
     }
 }
+
+export async function cekKategori(kategori_id, userId) {
+    const kepemilikan = await pool.query("SELECT id FROM kategori WHERE id = $1 AND user_id = $2", [kategori_id, userId]);
+
+    if (kepemilikan.rows.length === 0) {
+        return "Data tidak ditemukan!";
+    }
+    return null;
+    
+}
